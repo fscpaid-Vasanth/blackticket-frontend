@@ -1,0 +1,137 @@
+export const CITIES = ["Bengaluru", "Chennai"] as const;
+
+export type CityType = typeof CITIES[number];
+
+export const GENRES = [
+  "Action",
+  "Thriller",
+  "Drama",
+  "Comedy",
+  "Sci-Fi",
+  "Romance",
+  "Horror",
+  "Adventure",
+  "Fantasy",
+  "Crime",
+] as const;
+
+export const LANGUAGES = [
+  "Tamil",
+  "Kannada",
+  "Telugu",
+  "Malayalam",
+  "Hindi",
+  "English",
+] as const;
+
+export const THEATRES = [
+  // Bengaluru
+  { id: "blr-pvr-forum", name: "PVR: Forum Mall", city: "Bengaluru", location: "Koramangala" },
+  { id: "blr-pvr-directors", name: "PVR: Director's Cut", city: "Bengaluru", location: "Forum Rex Walk, Brigade Rd" },
+  { id: "blr-pvr-vega", name: "PVR: Vega City Mall", city: "Bengaluru", location: "Bannerghatta Road" },
+  { id: "blr-inox-garuda", name: "INOX: Garuda Mall", city: "Bengaluru", location: "Magrath Road" },
+  { id: "blr-inox-mantri", name: "INOX: Mantri Square", city: "Bengaluru", location: "Malleshwaram" },
+  { id: "blr-urvashi", name: "Urvashi Theatre", city: "Bengaluru", location: "Lalbagh Road" },
+  { id: "blr-cinepolis-royal", name: "Cinepolis: Royal Meenakshi Mall", city: "Bengaluru", location: "Hulimavu" },
+  
+  // Chennai
+  { id: "chn-sathyam", name: "Sathyam Cinemas (SPI)", city: "Chennai", location: "Royapettah" },
+  { id: "chn-escape", name: "Escape Cinemas (SPI)", city: "Chennai", location: "Express Avenue Mall, Royapettah" },
+  { id: "chn-pvr-vr", name: "PVR: VR Mall", city: "Chennai", location: "Anna Nagar" },
+  { id: "chn-pvr-grand", name: "PVR: Grand Galada", city: "Chennai", location: "Pallavaram" },
+  { id: "chn-palazzo", name: "Palazzo Cinemas (SPI)", city: "Chennai", location: "Forum Vijaya Mall, Vadapalani" },
+  { id: "chn-inox-national", name: "INOX: National", city: "Chennai", location: "Virugambakkam" },
+  { id: "chn-albert", name: "Albert Theatre", city: "Chennai", location: "Egmore" },
+  { id: "chn-devi", name: "Devi Cineplex", city: "Chennai", location: "Anna Salai" },
+] as const;
+
+export const MOVIES = [
+  {
+    id: "m-leo",
+    title: "Leo",
+    poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=300&auto=format&fit=crop",
+    banner: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1200&auto=format&fit=crop",
+    genre: ["Action", "Thriller"],
+    duration: "2h 44m",
+    rating: "UA 16+",
+    language: "Tamil",
+    cities: ["Chennai", "Bengaluru"],
+  },
+  {
+    id: "m-jailer",
+    title: "Jailer",
+    poster: "https://images.unsplash.com/photo-1594909122845-11baa439b7bf?q=80&w=300&auto=format&fit=crop",
+    banner: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=1200&auto=format&fit=crop",
+    genre: ["Action", "Drama", "Crime"],
+    duration: "2h 48m",
+    rating: "UA 16+",
+    language: "Tamil",
+    cities: ["Chennai", "Bengaluru"],
+  },
+  {
+    id: "m-kalki",
+    title: "Kalki 2898 AD",
+    poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=300&auto=format&fit=crop",
+    banner: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=1200&auto=format&fit=crop",
+    genre: ["Sci-Fi", "Action", "Fantasy"],
+    duration: "3h 01m",
+    rating: "UA 13+",
+    language: "Telugu",
+    cities: ["Bengaluru", "Chennai"],
+  },
+  {
+    id: "m-kgf2",
+    title: "K.G.F: Chapter 2",
+    poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=300&auto=format&fit=crop",
+    banner: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=1200&auto=format&fit=crop",
+    genre: ["Action", "Drama", "Crime"],
+    duration: "2h 48m",
+    rating: "UA 16+",
+    language: "Kannada",
+    cities: ["Bengaluru"],
+  },
+  {
+    id: "m-kantara",
+    title: "Kantara",
+    poster: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=300&auto=format&fit=crop",
+    banner: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1200&auto=format&fit=crop",
+    genre: ["Drama", "Thriller", "Adventure"],
+    duration: "2h 30m",
+    rating: "UA 16+",
+    language: "Kannada",
+    cities: ["Bengaluru", "Chennai"],
+  },
+  {
+    id: "m-manjummel",
+    title: "Manjummel Boys",
+    poster: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=300&auto=format&fit=crop",
+    banner: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1200&auto=format&fit=crop",
+    genre: ["Drama", "Thriller", "Adventure"],
+    duration: "2h 15m",
+    rating: "U",
+    language: "Malayalam",
+    cities: ["Chennai", "Bengaluru"],
+  },
+  {
+    id: "m-dune2",
+    title: "Dune: Part Two",
+    poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=300&auto=format&fit=crop",
+    banner: "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1200&auto=format&fit=crop",
+    genre: ["Sci-Fi", "Adventure", "Action"],
+    duration: "2h 46m",
+    rating: "UA 13+",
+    language: "English",
+    cities: ["Bengaluru", "Chennai"],
+  },
+  {
+    id: "m-oppenheimer",
+    title: "Oppenheimer",
+    poster: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=300&auto=format&fit=crop",
+    banner: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=1200&auto=format&fit=crop",
+    genre: ["Drama", "Biography", "History"],
+    duration: "3h 00m",
+    rating: "A",
+    language: "English",
+    cities: ["Bengaluru", "Chennai"],
+  },
+] as const;
