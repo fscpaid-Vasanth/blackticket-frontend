@@ -25,7 +25,7 @@ import {
 export default function Header() {
   const router = useRouter()
   const pathname = usePathname()
-  const { user, notifications, switchRole, logout, markNotificationsAsRead } = useAuthStore()
+  const { user, authLoading, notifications, switchRole, logout, markNotificationsAsRead } = useAuthStore()
   const { city, setCity } = useListingStore()
   
   const [showRoleMenu, setShowRoleMenu] = useState(false)
@@ -190,7 +190,13 @@ export default function Header() {
           )}
 
           {/* Profile / Login Sign In Buttons */}
-          {user ? (
+          {authLoading ? (
+            /* Firebase resolving session — show skeleton to avoid flicker */
+            <div className="flex items-center gap-2">
+              <div className="h-9 w-24 animate-pulse rounded-xl bg-secondary/50 border border-border" />
+              <div className="h-9 w-9 animate-pulse rounded-full bg-secondary/50 border border-border" />
+            </div>
+          ) : user ? (
             <div className="flex items-center gap-3">
               <Link 
                 href="/dashboard"
