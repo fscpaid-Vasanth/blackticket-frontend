@@ -19,7 +19,6 @@ import {
   PlusSquare, 
   Menu, 
   X,
-  Sparkles
 } from "lucide-react"
 
 export default function Header() {
@@ -345,55 +344,7 @@ export default function Header() {
         initialTab={authTab}
       />
 
-      {/* Floating Demo Role Switcher in bottom-left corner of viewport */}
-      {user && (
-        <div className="fixed bottom-20 lg:bottom-6 left-4 z-40">
-          <div className="relative">
-            <button
-              onClick={() => setShowRoleMenu(!showRoleMenu)}
-              className="flex h-9 items-center gap-1.5 rounded-full bg-card/90 border border-border/80 hover:border-primary/50 px-3 text-[10px] font-black uppercase text-muted-foreground hover:text-primary tracking-wider shadow-xl backdrop-blur-md transition-all active:scale-95"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
-              Demo: {user.role}
-            </button>
-            
-            {showRoleMenu && (
-              <div className="absolute bottom-11 left-0 w-44 rounded-xl border border-border bg-card p-1 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
-                <div className="px-2.5 py-1.5 text-[9px] font-black tracking-wider text-muted-foreground uppercase">
-                  Quick Role Switcher
-                </div>
-                <button
-                  onClick={() => handleRoleChange("buyer")}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold hover:bg-secondary text-left",
-                    user.role === "buyer" ? "text-primary bg-secondary/30" : "text-foreground"
-                  )}
-                >
-                  Buyer (Ramesh)
-                </button>
-                <button
-                  onClick={() => handleRoleChange("seller")}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold hover:bg-secondary text-left",
-                    user.role === "seller" ? "text-primary bg-secondary/30" : "text-foreground"
-                  )}
-                >
-                  Seller (Suresh)
-                </button>
-                <button
-                  onClick={() => handleRoleChange("admin")}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold hover:bg-secondary text-left",
-                    user.role === "admin" ? "text-primary bg-secondary/30" : "text-foreground"
-                  )}
-                >
-                  Admin (Vikram)
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* Demo Role Switcher removed for production */}
     </header>
   )
 }

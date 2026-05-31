@@ -279,7 +279,7 @@ export default function AuthModals({ isOpen, onClose, initialTab = "signin" }: A
         addNotification(
           "Sign-In Failed",
           "Google sign-in failed. Please try again.",
-          "error"
+          "alert"
         )
       }
     } finally {
