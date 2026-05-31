@@ -13,15 +13,15 @@ import {
   EyeOff,
   Loader2,
   CheckCircle,
-  ShieldCheck,
   Sparkles,
+  Calendar,
 } from "lucide-react"
 import {
   GoogleAuthProvider,
   signInWithPopup,
   getAdditionalUserInfo,
 } from "firebase/auth"
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore"
+import { getDoc, doc } from "firebase/firestore"
 import { auth, db } from "../../lib/firebase/config"
 
 interface AuthModalsProps {
@@ -39,30 +39,86 @@ function GoogleOnboardingStep({
   onComplete: () => void
 }) {
   const { addNotification } = useAuthStore()
+
+  // Step 1: Profile details | Step 2: OTP verification
+  const [step, setStep] = useState<1 | 2>(1)
+
+  // Step 1 fields
+  const [name, setName] = useState(googleUser.name)
+  const [age, setAge] = useState("")
   const [mobile, setMobile] = useState("")
   const [city, setCity] = useState("Bengaluru")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Step 2 OTP fields
+  const [otpSent, setOtpSent] = useState(false)
+  const [otpCode, setOtpCode] = useState("")
+  const [otpError, setOtpError] = useState("")
+
+  // ── Step 1: Validate & move to OTP ──────────────────────
+  const handleStep1 = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (mobile.replace(/\D/g, "").length < 10) {
+    setError("")
+
+    const cleanMobile = mobile.replace(/\D/g, "")
+    if (cleanMobile.length < 10) {
       setError("Please enter a valid 10-digit mobile number.")
+      return
+    }
+    if (!age || parseInt(age) < 13 || parseInt(age) > 100) {
+      setError("Please enter a valid age (13–100).")
+      return
+    }
+    if (!name.trim()) {
+      setError("Please enter your name.")
       return
     }
 
     setLoading(true)
-    setError("")
+    // Simulate sending OTP (replace with real SMS provider when ready)
+    await new Promise((r) => setTimeout(r, 800))
+    setOtpSent(true)
+    setStep(2)
+    setLoading(false)
 
+    addNotification(
+      "OTP Sent",
+      `A verification code has been sent to +91 ${cleanMobile.slice(-10)}. (Demo: use 123456)`,
+      "info"
+    )
+  }
+
+  // ── Step 2: Verify OTP & save to Firestore ───────────────
+  const handleStep2 = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setOtpError("")
+
+    if (otpCode.length !== 6) {
+      setOtpError("Please enter the 6-digit OTP.")
+      return
+    }
+    // Demo OTP — replace with real Firebase Phone Auth when SMS provider ready
+    if (otpCode !== "123456") {
+      setOtpError("Invalid OTP. For now use demo code: 123456")
+      return
+    }
+
+    setLoading(true)
     try {
-      // Save user profile to Firestore
-      const userRef = doc(db!, "users", googleUser.uid)
+      const { doc, setDoc, serverTimestamp } = await import("firebase/firestore")
+      const { db } = await import("../../lib/firebase/config")
+
+      if (!db) throw new Error("Firestore not initialised")
+
+      const userRef = doc(db, "users", googleUser.uid)
       await setDoc(userRef, {
         uid: googleUser.uid,
-        name: googleUser.name,
+        name: name.trim(),
         email: googleUser.email,
         avatar: googleUser.avatar,
-        mobile,
+        mobile: mobile.replace(/\D/g, ""),
+        age: parseInt(age),
         city,
         role: "buyer",
         trustScore: 100,
@@ -73,12 +129,12 @@ function GoogleOnboardingStep({
         createdAt: serverTimestamp(),
       })
 
-      // Set user into app state
+      // Update app state
       useAuthStore.setState({
         user: {
           id: googleUser.uid,
-          phone: mobile,
-          name: googleUser.name,
+          phone: mobile.replace(/\D/g, ""),
+          name: name.trim(),
           email: googleUser.email,
           avatar: googleUser.avatar,
           role: "buyer",
@@ -90,94 +146,183 @@ function GoogleOnboardingStep({
           escrowBalance: 0,
           status: "active",
         },
+        authLoading: false,
       })
 
       addNotification(
-        "Account Created!",
-        `Welcome to BlackTicket, ${googleUser.name}! Your profile is ready.`,
+        "Welcome to BlackTicket! 🎬",
+        `Account created for ${name.trim()}. Start buying or selling tickets!`,
         "success"
       )
 
       onComplete()
     } catch (err: any) {
-      setError("Failed to save profile. Please try again.")
-      console.error("[Onboarding] Firestore save error:", err)
+      console.error("[Onboarding] Save error:", err)
+      setOtpError(`Failed to save profile: ${err?.message || "Please try again."}`)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Greeting */}
+    <div className="space-y-4 z-10 relative">
+      {/* Google account preview */}
       <div className="flex items-center gap-3 rounded-xl bg-secondary/40 border border-border p-3">
         {googleUser.avatar && (
           <img
             src={googleUser.avatar}
             alt={googleUser.name}
-            className="h-10 w-10 rounded-full border-2 border-primary/30"
+            className="h-10 w-10 rounded-full border-2 border-primary/30 shrink-0"
           />
         )}
-        <div>
-          <p className="text-xs font-black text-foreground">{googleUser.name}</p>
-          <p className="text-[10px] text-muted-foreground">{googleUser.email}</p>
+        <div className="min-w-0">
+          <p className="text-xs font-black text-foreground truncate">{googleUser.name}</p>
+          <p className="text-[10px] text-muted-foreground truncate">{googleUser.email}</p>
+        </div>
+        {/* Step indicator */}
+        <div className="ml-auto flex items-center gap-1 shrink-0">
+          <div className={`h-2 w-2 rounded-full ${step === 1 ? "bg-primary" : "bg-primary/40"}`} />
+          <div className={`h-2 w-2 rounded-full ${step === 2 ? "bg-primary" : "bg-border"}`} />
         </div>
       </div>
 
-      <div className="space-y-1">
-        <h3 className="text-xs font-extrabold text-foreground">One last step</h3>
-        <p className="text-[10px] text-muted-foreground">
-          Add your mobile number and city to complete your BlackTicket profile.
-        </p>
-      </div>
+      {/* ── STEP 1: Profile Details ── */}
+      {step === 1 && (
+        <form onSubmit={handleStep1} className="space-y-3">
+          <div className="space-y-1">
+            <h3 className="text-xs font-extrabold text-foreground">Complete your profile</h3>
+            <p className="text-[10px] text-muted-foreground">
+              Step 1 of 2 — Tell us a bit about yourself
+            </p>
+          </div>
 
-      {/* Mobile */}
-      <div className="relative">
-        <Phone className="absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground" />
-        <input
-          type="tel"
-          required
-          value={mobile}
-          onChange={(e) => setMobile(e.target.value)}
-          placeholder="+91 98765 43210"
-          className="h-11 w-full rounded-xl border border-border bg-secondary/45 pl-10 pr-4 text-xs font-bold text-foreground outline-none focus:border-primary/50"
-        />
-      </div>
+          {/* Name */}
+          <div className="relative">
+            <User className="absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Full Name"
+              className="h-11 w-full rounded-xl border border-border bg-secondary/45 pl-10 pr-4 text-xs font-bold text-foreground outline-none focus:border-primary/50"
+            />
+          </div>
 
-      {/* City */}
-      <div className="relative">
-        <MapPin className="absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground" />
-        <select
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          className="h-11 w-full rounded-xl border border-border bg-secondary/45 pl-10 pr-4 text-xs font-bold text-foreground outline-none cursor-pointer focus:border-primary/50"
-        >
-          <option value="Bengaluru" className="bg-card">Bengaluru</option>
-          <option value="Chennai" className="bg-card">Chennai</option>
-        </select>
-      </div>
+          {/* Age */}
+          <div className="relative">
+            <Calendar className="absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground" />
+            <input
+              type="number"
+              required
+              min={13}
+              max={100}
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+              placeholder="Your Age"
+              className="h-11 w-full rounded-xl border border-border bg-secondary/45 pl-10 pr-4 text-xs font-bold text-foreground outline-none focus:border-primary/50"
+            />
+          </div>
 
-      {error && (
-        <p className="text-[10px] font-bold text-red-400 text-center bg-red-400/10 py-1.5 px-2 rounded border border-red-400/20">
-          {error}
-        </p>
+          {/* Mobile */}
+          <div className="relative">
+            <Phone className="absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground" />
+            <input
+              type="tel"
+              required
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
+              placeholder="+91 98765 43210"
+              className="h-11 w-full rounded-xl border border-border bg-secondary/45 pl-10 pr-4 text-xs font-bold text-foreground outline-none focus:border-primary/50"
+            />
+          </div>
+
+          {/* City */}
+          <div className="relative">
+            <MapPin className="absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground" />
+            <select
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="h-11 w-full rounded-xl border border-border bg-secondary/45 pl-10 pr-4 text-xs font-bold text-foreground outline-none cursor-pointer focus:border-primary/50 appearance-none"
+            >
+              <option value="Bengaluru" className="bg-card">📍 Bengaluru</option>
+              <option value="Chennai" className="bg-card">📍 Chennai</option>
+            </select>
+          </div>
+
+          {error && (
+            <p className="text-[10px] font-bold text-red-400 text-center bg-red-400/10 py-2 px-3 rounded-lg border border-red-400/20">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider shadow-lg shadow-primary/20 transition-transform active:scale-95 disabled:opacity-50"
+          >
+            {loading ? (
+              <><Loader2 className="h-4 w-4 animate-spin" /> Sending OTP...</>
+            ) : (
+              <>Send OTP to verify →</>
+            )}
+          </button>
+        </form>
       )}
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider shadow-lg shadow-primary/10 transition-transform active:scale-95 disabled:opacity-50"
-      >
-        {loading ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Saving Profile...
-          </>
-        ) : (
-          "Complete Sign Up"
-        )}
-      </button>
-    </form>
+      {/* ── STEP 2: OTP Verification ── */}
+      {step === 2 && (
+        <form onSubmit={handleStep2} className="space-y-3">
+          <div className="space-y-1">
+            <h3 className="text-xs font-extrabold text-foreground">Verify your mobile</h3>
+            <p className="text-[10px] text-muted-foreground">
+              Step 2 of 2 — Enter the OTP sent to{" "}
+              <span className="text-primary font-bold">+91 {mobile.replace(/\D/g, "").slice(-10)}</span>
+            </p>
+          </div>
+
+          <div className="relative">
+            <Lock className="absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              required
+              maxLength={6}
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+              placeholder="6-digit OTP (demo: 123456)"
+              className="h-11 w-full rounded-xl border border-border bg-secondary/45 pl-10 pr-4 text-xs font-bold text-foreground outline-none tracking-[0.4em] text-center focus:border-primary/50"
+              autoFocus
+            />
+          </div>
+
+          {otpError && (
+            <p className="text-[10px] font-bold text-red-400 text-center bg-red-400/10 py-2 px-3 rounded-lg border border-red-400/20">
+              {otpError}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading || otpCode.length !== 6}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider shadow-lg shadow-primary/20 transition-transform active:scale-95 disabled:opacity-50"
+          >
+            {loading ? (
+              <><Loader2 className="h-4 w-4 animate-spin" /> Creating Account...</>
+            ) : (
+              "Verify & Complete Sign Up ✓"
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setStep(1); setOtpCode(""); setOtpError("") }}
+            className="w-full text-[10px] font-bold text-muted-foreground hover:text-primary transition-colors text-center underline"
+          >
+            ← Change details
+          </button>
+        </form>
+      )}
+    </div>
   )
 }
 
